@@ -357,8 +357,10 @@
       const sec = c.querySelector('.sec');
       if (sec) sec.textContent = `:${p(now.getSeconds())}`;
     }
+    const day = document.getElementById('liveDay');
+    if (day) day.textContent = now.toLocaleDateString(undefined, { weekday: 'long' });
     const d = document.getElementById('liveDate');
-    if (d) d.textContent = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    if (d) d.textContent = now.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
 
     const cdLabel = document.getElementById('dcLabel');
     if (cdLabel) {

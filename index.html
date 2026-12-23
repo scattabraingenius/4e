@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/9.23.0/ https://apis.google.com https://*.firebaseio.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://family-planner-ccafc.firebaseapp.com https://accounts.google.com; form-action 'none'; base-uri 'self'; object-src 'none'">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0f0917">
+  <meta name="theme-color" content="#0c0814">
   <title>4Elements Family</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
@@ -15,9 +15,12 @@
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">4e</div>
-        <div class="clock-block">
+        <div class="time-group">
           <div class="clock" id="liveClock">--:--<span class="sec">:--</span></div>
-          <div class="date-label" id="liveDate">Loading…</div>
+          <div class="dt">
+            <b id="liveDay">Loading…</b>
+            <span class="date-label" id="liveDate"></span>
+          </div>
         </div>
       </div>
       <nav class="desktop-nav" id="desktopNav" aria-label="Primary"></nav>

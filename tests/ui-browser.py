@@ -159,8 +159,16 @@ def run():
             assert_no_overflow(page2, "desktop-bella-home")
             page2.screenshot(path=str(SHOT_DIR / "desktop-bella-home.png"), full_page=False)
 
-            # Submit Bella chore on desktop, verify Daddy Desk approval increases Bella's points
+            # Submit Bella chore on desktop, verify Play & Rewards look + Daddy Desk approval increases Bella's points
             bella_before = page2.evaluate("() => window.FourEApp.store.getSnapshot().leaderboard.find(r => r.kidId === 'bella').points")
+            page2.locator('#desktopNav button[data-nav="play"]').click()
+            page2.wait_for_selector('[data-testid="minigame-card"]')
+            assert_no_overflow(page2, "desktop-bella-play")
+            page2.screenshot(path=str(SHOT_DIR / "desktop-bella-play.png"), full_page=True)
+            page2.locator('#desktopNav button[data-nav="rewards"]').click()
+            page2.wait_for_selector('[data-testid="my-money-card"]')
+            assert_no_overflow(page2, "desktop-bella-rewards")
+            page2.screenshot(path=str(SHOT_DIR / "desktop-bella-rewards.png"), full_page=True)
             page2.locator('#desktopNav button[data-nav="play"]').click()
             page2.locator('[data-chore-id="ch_dish"] button').click()
             page2.wait_for_selector('[data-chore-id="ch_dish"] .chip-pending')

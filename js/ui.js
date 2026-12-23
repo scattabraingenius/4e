@@ -35,6 +35,18 @@
     return node;
   }
 
+  // S2G-style panel shell: sleek .card-head strip over .card-body interior
+  function cardShell(title, headRight, bodyChildren, attrs) {
+    const cardAttrs = Object.assign({ class: 'card' }, attrs || {});
+    return el('section', cardAttrs, [
+      el('div', { class: 'card-head' }, [
+        el('h2', { class: 'card-title', text: title }),
+        headRight || null
+      ]),
+      el('div', { class: 'card-body' }, bodyChildren)
+    ]);
+  }
+
   function formatMoney(cents) {
     const n = Math.round(Number(cents) || 0);
     return `${n < 0 ? '-' : '$'}${(Math.abs(n) / 100).toFixed(2)}`;
@@ -61,7 +73,7 @@
     const cls = ['avatar', sizeClass || '', frameName ? `frame-${frameName}` : ''].filter(Boolean).join(' ');
     const wrap = el('span', {
       class: cls,
-      style: { '--pcolor': profile.color || '#a855f7' },
+      style: { '--pcolor': profile.color || '#c084fc' },
       'aria-hidden': 'true'
     });
     // Static trusted SVG badge from FourEConfig (no user input)
@@ -154,7 +166,7 @@
     }, [
       input,
       fullPage ? catSel : null,
-      el('button', { type: 'submit', class: 'btn btn-primary btn-sm', style: { minHeight: 'var(--touch)' }, text: 'Add' })
+      el('button', { type: 'submit', class: 'btn btn-accent btn-sm', text: 'Add' })
     ]);
 
     const filters = fullPage ? el('div', { class: 'filter-pills', role: 'group', 'aria-label': 'Filter shopping list' },
@@ -229,7 +241,7 @@
     }
 
     const headRight = el('div', { class: 'row-actions' }, [
-      el('span', { class: 'card-meta', text: `${leftCount} to buy` }),
+      el('span', { class: 'chip chip-pink', text: `${leftCount} to buy` }),
       gotCount > 0 ? el('button', {
         type: 'button',
         class: 'btn btn-sm btn-ghost',
@@ -238,15 +250,7 @@
       }) : null
     ]);
 
-    return el('section', { class: 'card', 'data-testid': 'shopping-card' }, [
-      el('div', { class: 'card-head' }, [
-        el('h2', { class: 'card-title', text: '🛒 Shopping List' }),
-        headRight
-      ]),
-      form,
-      filters,
-      list
-    ]);
+    return cardShell('🛒 Shopping List', headRight, [form, filters, list], { 'data-testid': 'shopping-card' });
   }
 
   function renderGoalsCard(snap, uiState, actions) {
@@ -300,7 +304,7 @@
     }, [
       input,
       ownerSel,
-      el('button', { type: 'submit', class: 'btn btn-primary btn-sm', style: { minHeight: 'var(--touch)' }, text: 'Add' })
+      el('button', { type: 'submit', class: 'btn btn-accent btn-sm', text: 'Add' })
     ]);
 
     const list = el('div', { class: 'list' });
@@ -363,15 +367,12 @@
       });
     }
 
-    return el('section', { class: 'card', 'data-testid': 'goals-card' }, [
-      el('div', { class: 'card-head' }, [
-        el('h2', { class: 'card-title', text: '🎯 Goals for Today' }),
-        el('span', { class: 'card-meta', text: `${doneCount}/${visibleGoals.length} done` })
-      ]),
-      clockBox,
-      form,
-      list
-    ]);
+    return cardShell(
+      '🎯 Goals for Today',
+      el('span', { class: 'chip chip-pts', text: `${doneCount}/${visibleGoals.length} done` }),
+      [clockBox, form, list],
+      { 'data-testid': 'goals-card' }
+    );
   }
 
   function renderTeamCard(snap) {
@@ -395,21 +396,22 @@
       ]));
     });
 
-    return el('section', { class: 'card', 'data-testid': 'team-card' }, [
-      el('div', { class: 'card-head' }, [
-        el('h2', { class: 'card-title', text: `🏆 ${tg.title}` }),
-        el('span', { class: 'card-meta', text: tg.period || 'This week' })
-      ]),
-      el('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '13.5px', fontWeight: '700' } }, [
-        el('span', { text: `${snap.totalTeamPoints} / ${target} pts` }),
-        el('span', { text: left > 0 ? `${left} to go` : 'Goal hit! 🎉' })
-      ]),
-      el('div', { class: 'progress-track', role: 'progressbar', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100' }, [
-        el('div', { class: 'progress-fill', style: { width: `${pct}%` } })
-      ]),
-      el('p', { class: 'empty', style: { padding: '2px 0 0' }, text: `Reward: ${tg.rewardText}` }),
-      leaders
-    ]);
+    return cardShell(
+      `🏆 ${tg.title}`,
+      el('span', { class: 'card-meta', text: tg.period || 'This week' }),
+      [
+        el('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '14.5px', fontWeight: '650' } }, [
+          el('span', { text: `${snap.totalTeamPoints} / ${target} pts` }),
+          el('span', { style: { color: 'var(--pink-soft)' }, text: left > 0 ? `${left} to go` : 'Goal hit! 🎉' })
+        ]),
+        el('div', { class: 'progress-track', role: 'progressbar', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100' }, [
+          el('div', { class: 'progress-fill', style: { width: `${pct}%` } })
+        ]),
+        el('p', { class: 'empty', style: { padding: '2px 0 0' }, text: `Reward: ${tg.rewardText}` }),
+        leaders
+      ],
+      { 'data-testid': 'team-card' }
+    );
   }
 
   function renderHeroCard(snap, actions) {
@@ -426,6 +428,11 @@
       ? (pendingCount ? `${pendingCount} request${pendingCount === 1 ? '' : 's'} waiting for your review.` : 'Everything is caught up.')
       : (isYoung ? (stats && stats.checkedInToday ? 'Awesome job today!' : 'Tap Check In to shine!') : 'Keep your streak going today.');
 
+    const eyebrow = el('div', { class: 'hero-eyebrow' }, [
+      el('span', { class: 'glow-dot', 'aria-hidden': 'true' }),
+      document.createTextNode(isParent ? 'Parent overview' : (isYoung ? 'Your daily home' : '4Elements · Today'))
+    ]);
+
     const heroRow = el('div', { class: 'hero-row' }, [
       avatarNode(p, 'lg', snap.myPrefs.activeFrame),
       el('div', { class: 'hero-copy' }, [
@@ -437,6 +444,7 @@
 
     if (isParent) {
       return el('section', { class: 'card hero' }, [
+        eyebrow,
         heroRow,
         el('div', { class: 'hero-stats' }, [
           el('div', { class: 'stat-tile' }, [el('span', { class: 'stat-val', text: String(pendingCount) }), el('span', { class: 'stat-lbl', text: 'To approve' })]),
@@ -456,10 +464,10 @@
 
     const checkBtn = el('button', {
       type: 'button',
-      class: 'btn btn-primary btn-block',
+      class: stats.checkedInToday ? 'btn btn-ok btn-block' : 'btn btn-primary btn-block',
       id: 'checkInBtn',
       disabled: stats.checkedInToday,
-      text: stats.checkedInToday ? 'Checked in today ✓' : (isYoung ? '🌟 Check In! (+10 pts)' : '🔥 Daily Check-In (+10 pts)'),
+      text: stats.checkedInToday ? 'Checked in today ✓' : (isYoung ? '🌟 Check In (+10 pts)' : '🔥 Daily Check-In (+10 pts)'),
       onclick: () => actions.checkIn()
     });
 
@@ -479,6 +487,7 @@
     ]);
 
     return el('section', { class: 'card hero', 'data-testid': 'hero-card' }, [
+      eyebrow,
       heroRow,
       el('div', { class: 'hero-stats' }, [
         el('div', { class: 'stat-tile' }, [el('span', { class: 'stat-val', id: 'heroPts', text: String(stats.points) }), el('span', { class: 'stat-lbl', text: 'Points' })]),
@@ -509,13 +518,7 @@
         ]));
       });
     }
-    return el('section', { class: 'card' }, [
-      el('div', { class: 'card-head' }, [
-        el('h2', { class: 'card-title', text: '📅 Coming Up' }),
-        el('span', { class: 'chip', text: 'Google Calendar · read-only' })
-      ]),
-      list
-    ]);
+    return cardShell('📅 Coming Up', el('span', { class: 'chip', text: 'Google Calendar · read-only' }), [list]);
   }
 
   function renderPlayView(snap, uiState, actions, gameMountRef) {
@@ -523,61 +526,14 @@
     const isParent = snap.isParent;
     const isYoung = profile && profile.ageBand === 'young';
 
-    const gameCard = el('section', { class: 'card', 'data-testid': 'minigame-card' }, [
-      el('div', { class: 'card-head' }, [
-        el('h2', { class: 'card-title', text: '✨ Element Spark Daily Puzzle' }),
-        el('span', { class: snap.myStats && snap.myStats.puzzleDoneToday ? 'chip chip-ok' : 'chip', text: snap.myStats && snap.myStats.puzzleDoneToday ? 'Bonus claimed' : '+15 pts today' })
-      ])
-    ]);
     const gameBody = el('div', { id: 'minigameMount' });
-    gameCard.appendChild(gameBody);
+    const gameCard = cardShell(
+      '✨ Element Spark Daily Puzzle',
+      el('span', { class: snap.myStats && snap.myStats.puzzleDoneToday ? 'chip chip-ok' : 'chip chip-pink', text: snap.myStats && snap.myStats.puzzleDoneToday ? 'Bonus claimed' : '+15 pts today' }),
+      [el('div', { class: 'game-wrap' }, [gameBody])],
+      { 'data-testid': 'minigame-card' }
+    );
     gameMountRef.el = gameBody;
-
-    // Chores grid
-    const myReqs = (!isParent && profile) ? (snap.visibleRequests[profile.kidId] || []) : [];
-    const pendingByCatalog = new Map();
-    myReqs.filter(r => r.status === 'pending' && r.kind === 'chore' && r.catalogId).forEach(r => pendingByCatalog.set(r.catalogId, r));
-
-    const choresGrid = el('div', { class: 'cards-2' });
-    snap.choreCatalog.forEach(ch => {
-      const waiting = pendingByCatalog.get(ch.id);
-      const card = el('div', { class: 'action-card' + (waiting ? ' waiting' : ''), 'data-chore-id': ch.id }, [
-        el('div', { class: 'action-top' }, [
-          el('span', { class: 'action-ico', text: ch.icon }),
-          el('div', { class: 'action-info' }, [
-            el('b', { text: ch.title }),
-            el('small', { text: `+${ch.points} pts` + (ch.cents > 0 && !isYoung ? ` · ${formatMoney(ch.cents)}` : '') })
-          ]),
-          waiting ? el('span', { class: 'chip chip-pending', text: 'Waiting for Daddy ⏳' }) : null
-        ])
-      ]);
-      if (!isParent) {
-        if (waiting) {
-          card.appendChild(el('button', {
-            type: 'button',
-            class: 'btn btn-sm btn-ghost',
-            text: 'Undo request',
-            onclick: () => actions.undoRequest(profile.kidId, waiting.id)
-          }));
-        } else {
-          card.appendChild(el('button', {
-            type: 'button',
-            class: 'btn btn-primary',
-            text: isYoung ? 'I did it! ⭐' : 'I did it! Send to Daddy',
-            onclick: () => actions.submitChore(ch)
-          }));
-        }
-      }
-      choresGrid.appendChild(card);
-    });
-
-    const choresCard = el('section', { class: 'card' }, [
-      el('div', { class: 'card-head' }, [
-        el('h2', { class: 'card-title', text: '🧹 Chores' }),
-        el('span', { class: 'card-meta', text: 'Approved by Daddy' })
-      ]),
-      choresGrid
-    ]);
 
     // Log grade/test or helping form (kids)
     let logCard = null;
@@ -590,12 +546,10 @@
       const noteInput = el('input', { type: 'text', id: 'logNote', placeholder: 'Optional note for Daddy', maxlength: '240' });
       const ptsInput = el('input', { type: 'number', id: 'logPts', min: '5', max: '100', value: '30' });
 
-      logCard = el('section', { class: 'card' }, [
-        el('div', { class: 'card-head' }, [
-          el('h2', { class: 'card-title', text: '📚 Log Grade, Test, or Helping' }),
-          el('span', { class: 'chip chip-pending', text: 'Daddy approves' })
-        ]),
-        el('form', {
+      logCard = cardShell(
+        '📚 Log Grade, Test, or Helping',
+        el('span', { class: 'chip chip-pending', text: 'Daddy approves' }),
+        [el('form', {
           onsubmit: async e => {
             e.preventDefault();
             const title = titleInput.value.trim();
@@ -615,41 +569,87 @@
           !isYoung ? el('div', { class: 'field' }, [el('label', { for: 'logNote', text: 'Note (optional)' }), noteInput]) : null,
           el('div', { class: 'field' }, [el('label', { for: 'logPts', text: 'Suggested points (Daddy confirms)' }), ptsInput]),
           el('button', { type: 'submit', class: 'btn btn-primary btn-block', text: 'Send to Daddy for approval' })
-        ])
-      ]);
+        ])]
+      );
     }
 
-    // My request history (shows waiting + declined with reason)
+    // Chores grid — crisp Roster-style horizontal row cards with compact right-aligned .btn-accent
+    const myReqs = (!isParent && profile) ? (snap.visibleRequests[profile.kidId] || []) : [];
+    const pendingByCatalog = new Map();
+    myReqs.filter(r => r.status === 'pending' && r.kind === 'chore' && r.catalogId).forEach(r => pendingByCatalog.set(r.catalogId, r));
+
+    const choresGrid = el('div', { class: 'cards-2' });
+    snap.choreCatalog.forEach(ch => {
+      const waiting = pendingByCatalog.get(ch.id);
+      const side = el('div', { class: 'action-side' });
+      if (waiting) {
+        side.appendChild(el('span', { class: 'chip chip-pending', text: 'Waiting ⏳' }));
+        if (!isParent) {
+          side.appendChild(el('button', {
+            type: 'button',
+            class: 'btn btn-sm btn-ghost',
+            text: 'Undo',
+            onclick: () => actions.undoRequest(profile.kidId, waiting.id)
+          }));
+        }
+      } else if (!isParent) {
+        side.appendChild(el('button', {
+          type: 'button',
+          class: 'btn btn-accent',
+          text: isYoung ? 'I did it! ⭐' : 'I did it',
+          onclick: () => actions.submitChore(ch)
+        }));
+      }
+
+      choresGrid.appendChild(el('div', { class: 'action-card' + (waiting ? ' waiting' : ''), 'data-chore-id': ch.id }, [
+        el('div', { class: 'action-top' }, [
+          el('span', { class: 'action-ico', text: ch.icon }),
+          el('div', { class: 'action-info' }, [
+            el('b', { text: ch.title }),
+            el('div', { class: 'action-meta' }, [
+              el('span', { class: 'chip chip-pts', text: `+${ch.points} pts` }),
+              (ch.cents > 0 && !isYoung) ? el('span', { class: 'chip chip-money', text: formatMoney(ch.cents) }) : null
+            ])
+          ])
+        ]),
+        side
+      ]));
+    });
+
+    const choresCard = cardShell('🧹 Chores', el('span', { class: 'card-meta', text: 'Approved by Daddy' }), [choresGrid]);
+
+    // My request history
     let reqCard = null;
     if (!isParent && myReqs.length) {
       const sorted = myReqs.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 8);
       const list = el('div', { class: 'list' });
       sorted.forEach(r => {
         const badgeClass = r.status === 'approved' ? 'chip chip-ok' : (r.status === 'declined' ? 'chip chip-danger' : 'chip chip-pending');
-        const badgeTxt = r.status === 'approved' ? 'Approved ✓' : (r.status === 'declined' ? 'Sent back' : 'Waiting for Daddy ⏳');
-        list.appendChild(el('div', { class: 'action-card' + (r.status === 'pending' ? ' waiting' : '') }, [
-          el('div', { class: 'action-top' }, [
-            el('div', { class: 'action-info' }, [
-              el('b', { text: r.title }),
-              el('small', { text: r.status === 'declined' && r.declineReason ? `Daddy said: ${r.declineReason}` : r.kind.replace('_', ' ') })
-            ]),
-            el('span', { class: badgeClass, text: badgeTxt })
-          ]),
+        const badgeTxt = r.status === 'approved' ? 'Approved ✓' : (r.status === 'declined' ? 'Sent back' : 'Waiting ⏳');
+        const side = el('div', { class: 'action-side' }, [
+          el('span', { class: badgeClass, text: badgeTxt }),
           r.status === 'pending' ? el('button', {
             type: 'button',
             class: 'btn btn-sm btn-ghost',
             text: 'Undo',
             onclick: () => actions.undoRequest(profile.kidId, r.id)
           }) : null
+        ]);
+        list.appendChild(el('div', { class: 'action-card' + (r.status === 'pending' ? ' waiting' : '') }, [
+          el('div', { class: 'action-top' }, [
+            el('div', { class: 'action-info' }, [
+              el('b', { text: r.title }),
+              el('small', { text: r.status === 'declined' && r.declineReason ? `Daddy said: ${r.declineReason}` : r.kind.replace('_', ' ') })
+            ])
+          ]),
+          side
         ]));
       });
-      reqCard = el('section', { class: 'card' }, [
-        el('div', { class: 'card-head' }, [el('h2', { class: 'card-title', text: '📬 My Sent Requests' })]),
-        list
-      ]);
+      reqCard = cardShell('📬 My Sent Requests', null, [list]);
     }
 
-    return el('div', { class: 'col-stack' }, [gameCard, choresCard, logCard, reqCard]);
+    const topRow = logCard ? el('div', { class: 'play-top-grid' }, [gameCard, logCard]) : gameCard;
+    return el('div', { class: 'col-stack' }, [topRow, choresCard, reqCard]);
   }
 
   function renderRewardsView(snap, actions) {
@@ -659,19 +659,18 @@
     const inApp = snap.rewardCatalog.filter(r => r.kind === 'in_app');
     const real = snap.rewardCatalog.filter(r => r.kind === 'real');
 
-    const moneyCard = (!isParent && snap.myMoneyCents !== null) ? el('section', { class: 'card', 'data-testid': 'my-money-card' }, [
-      el('div', { class: 'card-head' }, [
-        el('h2', { class: 'card-title', text: '🔒 My Private Balance' }),
-        el('span', { class: 'chip', text: 'Only you & Daddy see this' })
-      ]),
-      el('div', { class: 'money-box' }, [
+    const moneyCard = (!isParent && snap.myMoneyCents !== null) ? cardShell(
+      '🔒 My Private Balance',
+      el('span', { class: 'chip', text: 'Only you & Daddy see this' }),
+      [el('div', { class: 'money-box' }, [
         el('div', {}, [
           el('span', { class: 'card-meta', text: 'Saved balance' }),
           el('div', { class: 'money-big', text: formatMoney(snap.myMoneyCents) })
         ]),
         el('span', { class: 'chip chip-ok', text: `${myPoints} pts available` })
-      ])
-    ]) : null;
+      ])],
+      { 'data-testid': 'my-money-card' }
+    ) : null;
 
     const inAppGrid = el('div', { class: 'cards-2' });
     inApp.forEach(item => {
@@ -681,34 +680,38 @@
         (item.slot === 'theme' && snap.myPrefs.activeTheme === item.value) ||
         (item.slot === 'title' && snap.myPrefs.activeTitle === item.value)
       );
-      const card = el('div', { class: 'action-card' }, [
-        el('div', { class: 'action-top' }, [
-          el('span', { class: 'action-ico', text: item.icon }),
-          el('div', { class: 'action-info' }, [
-            el('b', { text: item.title }),
-            el('small', { text: `In-app ${item.slot} · ${item.costPoints} pts` })
-          ]),
-          unlocked ? el('span', { class: 'chip chip-ok', text: equipped ? 'Equipped' : 'Unlocked' }) : null
-        ])
-      ]);
+      const side = el('div', { class: 'action-side' });
       if (!isParent) {
         if (!unlocked) {
-          card.appendChild(el('button', {
+          side.appendChild(el('button', {
             type: 'button',
-            class: 'btn btn-primary',
-            text: `Unlock (${item.costPoints} pts)`,
+            class: 'btn btn-accent',
+            text: `Unlock · ${item.costPoints}`,
             onclick: () => actions.unlockInApp(item)
           }));
         } else {
-          card.appendChild(el('button', {
+          if (equipped) side.appendChild(el('span', { class: 'chip chip-ok', text: 'Equipped' }));
+          side.appendChild(el('button', {
             type: 'button',
-            class: 'btn btn-ghost',
-            text: equipped ? 'Take off' : 'Equip now',
+            class: 'btn btn-sm btn-ghost',
+            text: equipped ? 'Take off' : 'Equip',
             onclick: () => actions.toggleEquip(item, equipped)
           }));
         }
       }
-      inAppGrid.appendChild(card);
+      inAppGrid.appendChild(el('div', { class: 'action-card' }, [
+        el('div', { class: 'action-top' }, [
+          el('span', { class: 'action-ico', text: item.icon }),
+          el('div', { class: 'action-info' }, [
+            el('b', { text: item.title }),
+            el('div', { class: 'action-meta' }, [
+              el('span', { class: 'chip', text: item.slot }),
+              el('span', { class: 'chip chip-pts', text: `${item.costPoints} pts` })
+            ])
+          ])
+        ]),
+        side
+      ]));
     });
 
     const myRealPending = new Set();
@@ -721,53 +724,43 @@
     real.forEach(item => {
       const pending = myRealPending.has(item.id);
       const canAfford = myPoints >= item.costPoints;
-      const card = el('div', { class: 'action-card' + (pending ? ' waiting' : '') }, [
+      const side = el('div', { class: 'action-side' });
+      if (pending) {
+        side.appendChild(el('span', { class: 'chip chip-pending', text: 'Asked Daddy ⏳' }));
+      } else if (!isParent) {
+        side.appendChild(el('button', {
+          type: 'button',
+          class: canAfford ? 'btn btn-accent' : 'btn btn-ghost',
+          disabled: !canAfford,
+          text: canAfford ? 'Ask Daddy' : `Need ${item.costPoints - myPoints}`,
+          onclick: () => actions.requestRealReward(item)
+        }));
+      }
+      realGrid.appendChild(el('div', { class: 'action-card' + (pending ? ' waiting' : '') }, [
         el('div', { class: 'action-top' }, [
           el('span', { class: 'action-ico', text: item.icon }),
           el('div', { class: 'action-info' }, [
             el('b', { text: item.title }),
-            el('small', { text: `Real reward · ${item.costPoints} pts · needs Daddy` })
-          ]),
-          pending ? el('span', { class: 'chip chip-pending', text: 'Asked Daddy ⏳' }) : null
-        ])
-      ]);
-      if (!isParent) {
-        card.appendChild(el('button', {
-          type: 'button',
-          class: canAfford && !pending ? 'btn btn-primary' : 'btn btn-ghost',
-          disabled: pending || !canAfford,
-          text: pending ? 'Waiting for Daddy' : (canAfford ? 'Ask Daddy for this' : `Need ${item.costPoints - myPoints} more pts`),
-          onclick: () => actions.requestRealReward(item)
-        }));
-      }
-      realGrid.appendChild(card);
+            el('div', { class: 'action-meta' }, [
+              el('span', { class: 'chip chip-pts', text: `${item.costPoints} pts` }),
+              el('span', { class: 'chip chip-pink', text: 'Daddy approves' })
+            ])
+          ])
+        ]),
+        side
+      ]));
     });
 
     return el('div', { class: 'col-stack' }, [
       moneyCard,
-      el('section', { class: 'card' }, [
-        el('div', { class: 'card-head' }, [
-          el('h2', { class: 'card-title', text: '✨ Daily In-App Unlocks' }),
-          el('span', { class: 'card-meta', text: 'Instant cosmetic upgrades' })
-        ]),
-        inAppGrid
-      ]),
-      el('section', { class: 'card' }, [
-        el('div', { class: 'card-head' }, [
-          el('h2', { class: 'card-title', text: '🎉 Real Rewards' }),
-          el('span', { class: 'chip chip-pending', text: 'Daddy approves first' })
-        ]),
-        realGrid
-      ])
+      cardShell('✨ Daily In-App Unlocks', el('span', { class: 'card-meta', text: 'Instant cosmetic upgrades' }), [inAppGrid]),
+      cardShell('🎉 Real Rewards', el('span', { class: 'chip chip-pending', text: 'Daddy approves first' }), [realGrid])
     ]);
   }
 
   function renderDaddyDesk(snap, uiState, actions) {
     if (!snap.isParent) {
-      return el('section', { class: 'card' }, [
-        el('h2', { class: 'card-title', text: '🔒 Daddy’s Desk' }),
-        el('p', { class: 'empty', text: 'Parent access required.' })
-      ]);
+      return cardShell('🔒 Daddy’s Desk', null, [el('p', { class: 'empty', text: 'Parent access required.' })]);
     }
 
     // 1. Approval Queue
@@ -781,7 +774,7 @@
           type: 'text',
           placeholder: 'Optional reason if sending back…',
           maxlength: '160',
-          style: { width: '100%', minHeight: '38px', padding: '0 10px', borderRadius: '10px', border: '1px solid var(--line)', background: 'var(--bg)' }
+          style: { width: '100%', minHeight: '40px', padding: '0 12px', borderRadius: '9px', border: '1px solid var(--line2)', background: 'var(--panel)' }
         });
         const quickChips = el('div', { class: 'reason-chips' },
           ['Almost done', 'Check again', 'Let’s do it together'].map(txt => el('button', {
@@ -795,7 +788,7 @@
           ? `Redeem for ${req.costPoints} pts`
           : `+${req.suggestedPoints} pts` + (req.cents > 0 ? ` · ${formatMoney(req.cents)}` : '');
 
-        qList.appendChild(el('div', { class: 'action-card waiting', 'data-req-id': req.id }, [
+        qList.appendChild(el('div', { class: 'action-card stacked waiting', 'data-req-id': req.id }, [
           el('div', { class: 'action-top' }, [
             kid ? avatarNode(kid, 'sm') : null,
             el('div', { class: 'action-info' }, [
@@ -856,25 +849,24 @@
         el('div', { class: 'field' }, [el('label', { text: 'Points' }), chPts]),
         el('div', { class: 'field' }, [el('label', { text: 'Cents (optional)' }), chCents])
       ]),
-      el('button', { type: 'submit', class: 'btn', text: 'Add chore to list' })
+      el('button', { type: 'submit', class: 'btn btn-accent', text: 'Add chore to list' })
     ]);
 
-    // 3. Parent-Private Vault (blocked for kids at rule layer)
-    const vaultCard = el('section', { class: 'card', 'data-testid': 'parent-vault-card' }, [
-      el('div', { class: 'card-head' }, [
-        el('h2', { class: 'card-title', text: '🛡️ Parent-Private Vault' }),
-        el('span', { class: 'chip chip-ok', text: 'Dad-only node' })
-      ]),
-      el('div', { class: 'vault-box' }, [
+    // 3. Parent-Private Vault
+    const vaultCard = cardShell(
+      '🛡️ Parent-Private Vault',
+      el('span', { class: 'chip chip-ok', text: 'Dad-only node' }),
+      [el('div', { class: 'vault-box' }, [
         el('p', { style: { margin: '0 0 6px' }, text: 'Stored at fourElements/parentPrivate/ — server rules block all kid accounts.' }),
         el('div', { text: snap.parentPrivate ? snap.parentPrivate.custodyNote : 'No private notes loaded.' }),
         el('div', { style: { marginTop: '4px' }, text: snap.parentPrivate ? snap.parentPrivate.financeNote : '' }),
-        el('div', { style: { marginTop: '8px' } }, [
-          el('strong', { text: 'Private kid balances: ' }),
-          ...snap.kids.map(k => el('span', { class: 'chip', style: { marginLeft: '6px' }, text: `${k.name} ${formatMoney(snap.kidBalances[k.kidId] || 0)}` }))
+        el('div', { style: { marginTop: '10px', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' } }, [
+          el('strong', { text: 'Private kid balances:' }),
+          ...snap.kids.map(k => el('span', { class: 'chip chip-money', text: `${k.name} ${formatMoney(snap.kidBalances[k.kidId] || 0)}` }))
         ])
-      ])
-    ]);
+      ])],
+      { 'data-testid': 'parent-vault-card' }
+    );
 
     // 4. MM..HOME Carry-Over Dry-Run Tool
     const jsonBox = el('textarea', {
@@ -893,11 +885,11 @@
     const outPre = el('pre', {
       style: {
         margin: '10px 0 0',
-        padding: '10px',
+        padding: '12px',
         borderRadius: '10px',
-        background: 'var(--bg)',
+        background: 'var(--well)',
         border: '1px solid var(--line)',
-        fontSize: '12px',
+        fontSize: '12.5px',
         fontFamily: 'var(--mono)',
         whiteSpace: 'pre-wrap',
         overflowWrap: 'anywhere'
@@ -906,42 +898,36 @@
       text: uiState.migrationPreview || ''
     });
 
-    const migrateCard = el('section', { class: 'card' }, [
-      el('div', { class: 'card-head' }, [
-        el('h2', { class: 'card-title', text: '📦 MM..HOME Carry-Over Dry-Run' }),
-        el('span', { class: 'chip', text: 'Read-only preview' })
-      ]),
-      el('div', { class: 'field' }, [el('label', { text: 'Choose MM JSON file' }), fileInput]),
-      el('div', { class: 'field' }, [el('label', { text: 'Or paste JSON' }), jsonBox]),
-      el('button', {
-        type: 'button',
-        class: 'btn',
-        text: 'Preview carry-over',
-        onclick: () => {
-          try {
-            const parsed = JSON.parse(jsonBox.value || '{}');
-            const res = Migrate.convertMmExportTo4e(parsed);
-            actions.setMigrationPreview(JSON.stringify(res.summary, null, 2));
-          } catch {
-            actions.setMigrationPreview('Invalid JSON — paste a valid MM..HOME export file.');
+    const migrateCard = cardShell(
+      '📦 MM..HOME Carry-Over Dry-Run',
+      el('span', { class: 'chip', text: 'Read-only preview' }),
+      [
+        el('div', { class: 'field' }, [el('label', { text: 'Choose MM JSON file' }), fileInput]),
+        el('div', { class: 'field' }, [el('label', { text: 'Or paste JSON' }), jsonBox]),
+        el('button', {
+          type: 'button',
+          class: 'btn btn-accent',
+          text: 'Preview carry-over',
+          onclick: () => {
+            try {
+              const parsed = JSON.parse(jsonBox.value || '{}');
+              const res = Migrate.convertMmExportTo4e(parsed);
+              actions.setMigrationPreview(JSON.stringify(res.summary, null, 2));
+            } catch {
+              actions.setMigrationPreview('Invalid JSON — paste a valid MM..HOME export file.');
+            }
           }
-        }
-      }),
-      outPre
-    ]);
+        }),
+        outPre
+      ]
+    );
 
     return el('div', { class: 'col-stack' }, [
-      el('section', { class: 'card', 'data-testid': 'approval-queue-card' }, [
-        el('div', { class: 'card-head' }, [
-          el('h2', { class: 'card-title', text: '✅ Approval Queue' }),
-          el('span', { class: 'card-meta', text: `${snap.pendingForDad.length} waiting` })
-        ]),
-        qList
-      ]),
+      cardShell('✅ Approval Queue', el('span', { class: 'chip chip-pending', text: `${snap.pendingForDad.length} waiting` }), [qList], { 'data-testid': 'approval-queue-card' }),
       vaultCard,
       el('div', { class: 'cards-2' }, [
-        el('section', { class: 'card' }, [el('div', { class: 'card-head' }, [el('h2', { class: 'card-title', text: '🏆 Edit Team Goal' })]), tgForm]),
-        el('section', { class: 'card' }, [el('div', { class: 'card-head' }, [el('h2', { class: 'card-title', text: '🧹 Add Chore' })]), chForm])
+        cardShell('🏆 Edit Team Goal', null, [tgForm]),
+        cardShell('🧹 Add Chore', null, [chForm])
       ]),
       migrateCard
     ]);
@@ -953,7 +939,7 @@
     // Live signed-out or unauthorized screen
     if (snap.mode === 'live' && !snap.profile) {
       const card = el('section', { class: 'card auth-card' }, [
-        el('div', { class: 'brand-mark', style: { margin: '0 auto', width: '56px', height: '56px', fontSize: '20px' }, text: '4e' }),
+        el('div', { class: 'brand-mark', style: { margin: '0 auto', width: '56px', height: '56px', fontSize: '18px' }, text: '4e' }),
         el('h1', { text: '4Elements Family' }),
         el('p', { text: snap.liveStatus || 'Sign in with your Google account to open your profile.' }),
         el('div', { class: 'row-actions', style: { justifyContent: 'center' } }, [
@@ -980,8 +966,6 @@
     } else if (uiState.tab === 'daddy') {
       rootNode.appendChild(renderDaddyDesk(snap, uiState, actions));
     } else {
-      // Home bento grid: phone orders Hero -> Goals -> Shopping -> Team -> Calendar;
-      // 24-inch touchscreen displays all 3 columns side by side.
       const heroEl = renderHeroCard(snap, actions); heroEl.classList.add('home-hero-slot');
       const teamEl = renderTeamCard(snap); teamEl.classList.add('home-team-slot');
       const goalsEl = renderGoalsCard(snap, uiState, actions); goalsEl.classList.add('home-goals-slot');
@@ -998,13 +982,13 @@
       snap.mode === 'demo' ? el('button', {
         type: 'button',
         class: 'btn btn-sm btn-ghost',
-        style: { padding: '2px 10px', minHeight: '28px', fontSize: '11px' },
+        style: { padding: '2px 10px', minHeight: '30px', fontSize: '12px' },
         text: 'Reset sample data',
         onclick: () => actions.resetDemo()
       }) : el('button', {
         type: 'button',
         class: 'btn btn-sm btn-ghost',
-        style: { padding: '2px 10px', minHeight: '28px', fontSize: '11px' },
+        style: { padding: '2px 10px', minHeight: '30px', fontSize: '12px' },
         text: 'Sign out',
         onclick: actions.signOut
       }),

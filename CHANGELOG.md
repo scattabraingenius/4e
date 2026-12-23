@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-23 — S2G-aligned visual restyle with rose-pink hints (`feat/4e-kids-first-v1`)
+
+- **Task:** Restyle `/4e` to match S2G Tracker / Studio Desk / Roster surfaces and typography (bigger, cleaner semibold weights, `.card-head` header strips, recessed `#110b1c` wells, compact right-aligned buttons) with subtle rose-pink accents instead of full-width hot-pink buttons.
+- **Agent / tool:** Antigravity (remote session) for Scatta.
+- **What changed:**
+  - [`styles.css`](./styles.css): Switched to S2G dark-indigo palette (`#0c0814` canvas, `#150f22` panels, `#1b1430` lift, `#110b1c` wells, `#2b2142`/`#3a2d58` borders, `#efeafd` text) with soft violet + rose-pink (`#f472b6`/`#f9a8d4`) hints; bigger base font (`16px` standard, `18px` Ariel `young`) with 600–650 semibold weights and tabular mono numbers; removed all full-width bright pink buttons; added `.btn-accent` (dark plum with soft pink border) for horizontal chore/reward/add buttons; kept S2G violet `.btn-primary` only for Check-In, Sign-In, and main submits; constrained `.game-wrap` daily puzzle grid (`max-width: 480px`) and added side-by-side `.play-top-grid`; fixed narrow-phone header spacing (`<=768px` hides full weekday/date and seconds so clock, `DEMO`, points, and sound button never overlap).
+  - [`index.html`](./index.html) & [`js/app.js`](./js/app.js): Updated top bar clock to S2G's side-by-side clock + full weekday/date layout (`Wednesday` / `December 23, 2026`).
+  - [`js/ui.js`](./js/ui.js): Added `cardShell()` wrapper (`.card-head` strip + `.card-body`), hero `.glow-dot` eyebrow, horizontal Roster-style chore/reward cards with lavender `+pts` and mint `$` chips plus compact right-aligned `.btn-accent` actions, and `.play-top-grid` placing daily puzzle beside the Log Grade/Helping form.
+  - [`tests/ui-browser.py`](./tests/ui-browser.py): Added `desktop-bella-play.png` and `desktop-bella-rewards.png` captures.
+- **Verification (all passed):**
+  - `node tests/security-rules.test.cjs`: 29 passed, 0 failed.
+  - `node tests/s2g-isolation.test.cjs`: 6 passed, 0 failed.
+  - `node tests/mm-migrate.test.cjs`: 5 passed, 0 failed.
+  - `python3 tests/ui-browser.py`: ALL phone (`390×844`) + 24-inch (`1920×1080`) + security + approval checks passed; visually inspected desktop Home/Play/Rewards and phone Bella/Ariel screenshots (caught and fixed narrow-phone weekday/DEMO pill overlap).
+  - Standalone `4e-preview.html` smoke test: loaded with 0 console/page errors.
+- **Still open / next step:** Pausing for Scatta's feedback on the restyled look and which features to keep/drop/change before building Slice 2 or merging to `main`.
+
 ## 2026-12-23 — Slice 1: Kids-first 4e plan, rules, and demo build (`feat/4e-kids-first-v1`)
 
 - **Task:** Rebuild `/4e` from the ground up as a kids-first family web app replacing `/mm`, prioritizing Shopping List and Goals for Today alongside daily check-in streaks, age-scaled mini-game, chores/grades/helping approvals, in-app unlocks, real rewards, team goal, and sibling leaderboard.
