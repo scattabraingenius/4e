@@ -2,7 +2,7 @@
 
 Kids-first family home replacing `/mm/` once approved and verified in daily use.
 
-- **Status:** Slice 1 built on branch `feat/4e-kids-first-v1` (demo mode with made-up sample data). **Not published** to live `/4e/`, `/mm/`, or Firebase.
+- **Status:** Slice 1 published to `main` for testing at `https://scattabraingenius.github.io/4e/` in **demo mode by default** (made-up sample data; `?live=1` enables Firebase Auth/RTDB once rules and `fourElements/directory/` are deployed). `/mm/` and `/s2g/` are untouched.
 - **Plan & security architecture:** See [`PLAN.md`](./PLAN.md) and [`database.rules.json`](./database.rules.json).
 - **Change history:** See [`CHANGELOG.md`](./CHANGELOG.md).
 - **Preserved legacy page:** [`map/`](./map/) stays untouched so `/4e/map/` remains available.

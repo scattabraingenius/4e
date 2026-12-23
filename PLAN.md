@@ -1,6 +1,6 @@
 # 4e Family Site — Implementation Plan
 
-**Status:** Slice 1 built on branch `feat/4e-kids-first-v1` (demo mode with made-up sample data; NOT published to live `/4e`, `/mm`, or Firebase).
+**Status:** Slice 1 published to `main` for testing at `https://scattabraingenius.github.io/4e/` (demo mode by default with made-up sample data; `?live=1` connects to Firebase once rules & `directory/` are deployed; `/mm/` and `/s2g/` untouched).
 
 ## 1. Which Firebase project `/4e` uses
 

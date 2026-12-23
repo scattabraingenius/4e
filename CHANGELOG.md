@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23 — Published Slice 1 test build live to `/4e/` (`main`)
+
+- **Task:** Merge `feat/4e-kids-first-v1` into `main` (approved by Scatta) so GitHub Pages deploys the S2G-aligned Slice 1 test build to `https://scattabraingenius.github.io/4e/`.
+- **Agent / tool:** Antigravity (remote session) for Scatta.
+- **What changed:** Updated status lines in [`README.md`](./README.md) and [`PLAN.md`](./PLAN.md), fast-forward merged `feat/4e-kids-first-v1` into `main`, and pushed `main`. Demo mode remains the default (`?live=1` connects to Firebase once rules and `fourElements/directory/` are published). `/4e/map/`, `/mm/`, `/s2g/`, and `scattabraingenius.github.io` remain untouched.
+- **Verification:** Re-ran `security-rules.test.cjs`, `s2g-isolation.test.cjs`, and `mm-migrate.test.cjs`, then verified GitHub Pages build and live HTTP 200 responses for `/4e/` and `/4e/map/`.
+- **Still open / next step:** Test live `/4e/` on phone and 24-inch PC; deploy `database.rules.json` with real UIDs and seed `fourElements/directory/` before testing `?live=1` sign-in.
+
 ## 2026-12-23 — S2G-aligned visual restyle with rose-pink hints (`feat/4e-kids-first-v1`)
 
 - **Task:** Restyle `/4e` to match S2G Tracker / Studio Desk / Roster surfaces and typography (bigger, cleaner semibold weights, `.card-head` header strips, recessed `#110b1c` wells, compact right-aligned buttons) with subtle rose-pink accents instead of full-width hot-pink buttons.
