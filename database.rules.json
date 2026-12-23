@@ -1,0 +1,457 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "planners": {
+      "the-grind-scattabrain-2026": {
+        ".read": "auth != null && auth.uid == '__DAD_UID__'",
+        ".write": "auth != null && auth.uid == '__DAD_UID__'"
+      },
+      "ccafc-home": {
+        ".read": "auth != null && (auth.uid == '__DAD_UID__' || auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__')",
+        ".write": "auth != null && (auth.uid == '__DAD_UID__' || auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__')"
+      }
+    },
+    "fourElements": {
+      "directory": {
+        ".read": "auth != null && (auth.uid == '__DAD_UID__' || auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__')",
+        ".write": "auth != null && auth.uid == '__DAD_UID__'",
+        "$uid": {
+          ".validate": "newData.hasChildren(['kidId', 'role', 'name', 'ageBand', 'color', 'element'])",
+          "kidId": {
+            ".validate": "newData.isString() && newData.val().matches(/^(dad|bella|abby|ariel)$/)"
+          },
+          "role": {
+            ".validate": "newData.isString() && newData.val().matches(/^(parent|kid)$/)"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 32"
+          },
+          "ageBand": {
+            ".validate": "newData.isString() && newData.val().matches(/^(adult|teen|tween|young)$/)"
+          },
+          "color": {
+            ".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)"
+          },
+          "element": {
+            ".validate": "newData.isString() && newData.val().matches(/^(thunder|fire|water|star|earth|air)$/)"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "parentPrivate": {
+        ".read": "auth != null && auth.uid == '__DAD_UID__'",
+        ".write": "auth != null && auth.uid == '__DAD_UID__'"
+      },
+      "shared": {
+        "shopping": {
+          ".read": "auth != null && (auth.uid == '__DAD_UID__' || auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__')",
+          "$itemId": {
+            ".write": "auth != null && (auth.uid == '__DAD_UID__' || auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__')",
+            ".validate": "!newData.exists() || newData.hasChildren(['id', 'text', 'got', 'category', 'addedBy', 'updatedAt'])",
+            "id": {
+              ".validate": "newData.isString() && newData.val() == $itemId && newData.val().length <= 64"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+            },
+            "got": {
+              ".validate": "newData.isBoolean()"
+            },
+            "category": {
+              ".validate": "newData.isString() && newData.val().matches(/^(groceries|home|kids|other)$/)"
+            },
+            "addedBy": {
+              ".validate": "newData.isString() && newData.val().matches(/^(dad|bella|abby|ariel)$/)"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "goals": {
+          ".read": "auth != null && (auth.uid == '__DAD_UID__' || auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__')",
+          "$goalId": {
+            ".write": "(auth != null && auth.uid == '__DAD_UID__') || (auth != null && (auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__') && ((!data.exists() && newData.exists() && newData.child('ownerKidId').val() == root.child('fourElements/directory/' + auth.uid + '/kidId').val()) || (data.exists() && newData.exists() && data.child('ownerKidId').val() == root.child('fourElements/directory/' + auth.uid + '/kidId').val() && newData.child('ownerKidId').val() == root.child('fourElements/directory/' + auth.uid + '/kidId').val()) || (data.exists() && !newData.exists() && data.child('ownerKidId').val() == root.child('fourElements/directory/' + auth.uid + '/kidId').val()) || (data.exists() && newData.exists() && data.child('ownerKidId').val() == 'all' && newData.child('ownerKidId').val() == 'all' && newData.child('id').val() == data.child('id').val() && newData.child('text').val() == data.child('text').val() && newData.child('date').val() == data.child('date').val() && newData.child('createdBy').val() == data.child('createdBy').val())))",
+            ".validate": "!newData.exists() || newData.hasChildren(['id', 'text', 'date', 'ownerKidId', 'done', 'doneAt', 'createdBy', 'updatedAt'])",
+            "id": {
+              ".validate": "newData.isString() && newData.val() == $goalId && newData.val().length <= 64"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 160"
+            },
+            "date": {
+              ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+            },
+            "ownerKidId": {
+              ".validate": "newData.isString() && newData.val().matches(/^(all|dad|bella|abby|ariel)$/)"
+            },
+            "done": {
+              ".validate": "newData.isBoolean()"
+            },
+            "doneAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "createdBy": {
+              ".validate": "newData.isString() && newData.val().matches(/^(dad|bella|abby|ariel)$/)"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "daySettings": {
+          ".read": "auth != null && (auth.uid == '__DAD_UID__' || auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__')",
+          ".write": "auth != null && auth.uid == '__DAD_UID__'",
+          ".validate": "newData.hasChildren(['dayEndTime', 'updatedAt'])",
+          "dayEndTime": {
+            ".validate": "newData.isString() && newData.val().matches(/^([01]\\d|2[0-3]):[0-5]\\d$/)"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "calendar": {
+          ".read": "auth != null && (auth.uid == '__DAD_UID__' || auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__')",
+          ".write": "auth != null && auth.uid == '__DAD_UID__'",
+          "$eventId": {
+            ".validate": "!newData.exists() || newData.hasChildren(['id', 'title', 'date', 'who'])",
+            "id": {
+              ".validate": "newData.isString() && newData.val() == $eventId"
+            },
+            "title": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+            },
+            "date": {
+              ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+            },
+            "time": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "allDay": {
+              ".validate": "newData.isBoolean()"
+            },
+            "who": {
+              ".validate": "newData.isString() && newData.val().matches(/^(all|dad|bella|abby|ariel)$/)"
+            },
+            "source": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "syncedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "choreCatalog": {
+          ".read": "auth != null && (auth.uid == '__DAD_UID__' || auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__')",
+          ".write": "auth != null && auth.uid == '__DAD_UID__'",
+          "$choreId": {
+            ".validate": "!newData.exists() || newData.hasChildren(['id', 'title', 'icon', 'points', 'cents', 'active'])",
+            "id": {
+              ".validate": "newData.isString() && newData.val() == $choreId"
+            },
+            "title": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+            },
+            "icon": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+            },
+            "points": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+            },
+            "cents": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+            },
+            "active": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "rewardCatalog": {
+          ".read": "auth != null && (auth.uid == '__DAD_UID__' || auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__')",
+          ".write": "auth != null && auth.uid == '__DAD_UID__'",
+          "$rewardId": {
+            ".validate": "!newData.exists() || newData.hasChildren(['id', 'title', 'icon', 'kind', 'costPoints', 'active'])",
+            "id": {
+              ".validate": "newData.isString() && newData.val() == $rewardId"
+            },
+            "title": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+            },
+            "icon": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+            },
+            "kind": {
+              ".validate": "newData.isString() && newData.val().matches(/^(in_app|real)$/)"
+            },
+            "slot": {
+              ".validate": "newData.isString() && newData.val().matches(/^(frame|theme|title|badge|real)$/)"
+            },
+            "value": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "costPoints": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+            },
+            "active": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "teamGoal": {
+          ".read": "auth != null && (auth.uid == '__DAD_UID__' || auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__')",
+          ".write": "auth != null && auth.uid == '__DAD_UID__'",
+          ".validate": "newData.hasChildren(['id', 'title', 'targetPoints', 'rewardText', 'period', 'updatedAt'])",
+          "id": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 64"
+          },
+          "title": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+          },
+          "targetPoints": {
+            ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 100000"
+          },
+          "rewardText": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+          },
+          "period": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "publicActivity": {
+        ".read": "auth != null && (auth.uid == '__DAD_UID__' || auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__')",
+        "$kidId": {
+          "checkIns": {
+            "$dateKey": {
+              ".write": "(auth != null && auth.uid == '__DAD_UID__') || (auth != null && (auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__') && root.child('fourElements/directory/' + auth.uid + '/kidId').val() == $kidId && !data.exists() && newData.exists() && $dateKey.matches(/^\\d{4}-\\d{2}-\\d{2}$/) && newData.child('points').val() == 10 && newData.child('createdAt').val() == now && newData.parent().parent().child('checkInGuard/lastDate').val() == $dateKey && newData.parent().parent().child('checkInGuard/lastAt').val() == now)",
+              ".validate": "newData.hasChildren(['points', 'createdAt']) && newData.child('points').val() == 10 && newData.child('createdAt').isNumber()",
+              "points": {
+                ".validate": "newData.val() == 10"
+              },
+              "createdAt": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "checkInGuard": {
+            ".write": "(auth != null && auth.uid == '__DAD_UID__') || (auth != null && (auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__') && root.child('fourElements/directory/' + auth.uid + '/kidId').val() == $kidId && (!data.exists() || (newData.child('lastDate').val() > data.child('lastDate').val() && now - data.child('lastAt').val() >= 43200000)) && newData.child('lastDate').isString() && newData.child('lastDate').val().matches(/^\\d{4}-\\d{2}-\\d{2}$/) && newData.child('lastAt').val() == now && newData.parent().child('checkIns/' + newData.child('lastDate').val() + '/points').val() == 10)",
+            ".validate": "newData.hasChildren(['lastDate', 'lastAt'])",
+            "lastDate": {
+              ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+            },
+            "lastAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "dailyPuzzles": {
+            "$dateKey": {
+              ".write": "(auth != null && auth.uid == '__DAD_UID__') || (auth != null && (auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__') && root.child('fourElements/directory/' + auth.uid + '/kidId').val() == $kidId && !data.exists() && newData.exists() && $dateKey.matches(/^\\d{4}-\\d{2}-\\d{2}$/) && newData.child('points').val() == 15 && newData.child('createdAt').val() == now && newData.parent().parent().child('puzzleGuard/lastDate').val() == $dateKey && newData.parent().parent().child('puzzleGuard/lastAt').val() == now)",
+              ".validate": "newData.hasChildren(['points', 'createdAt']) && newData.child('points').val() == 15 && newData.child('createdAt').isNumber()",
+              "points": {
+                ".validate": "newData.val() == 15"
+              },
+              "createdAt": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "puzzleGuard": {
+            ".write": "(auth != null && auth.uid == '__DAD_UID__') || (auth != null && (auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__') && root.child('fourElements/directory/' + auth.uid + '/kidId').val() == $kidId && (!data.exists() || (newData.child('lastDate').val() > data.child('lastDate').val() && now - data.child('lastAt').val() >= 43200000)) && newData.child('lastDate').isString() && newData.child('lastDate').val().matches(/^\\d{4}-\\d{2}-\\d{2}$/) && newData.child('lastAt').val() == now && newData.parent().child('dailyPuzzles/' + newData.child('lastDate').val() + '/points').val() == 15)",
+            ".validate": "newData.hasChildren(['lastDate', 'lastAt'])",
+            "lastDate": {
+              ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+            },
+            "lastAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "approvedPoints": {
+            "$entryId": {
+              ".write": "auth != null && auth.uid == '__DAD_UID__'",
+              ".validate": "!newData.exists() || newData.hasChildren(['id', 'kind', 'points', 'label', 'createdAt', 'approvedBy'])",
+              "id": {
+                ".validate": "newData.isString() && newData.val() == $entryId"
+              },
+              "kind": {
+                ".validate": "newData.isString() && newData.val().matches(/^(chore|grade|helping|bonus|real_reward_redeem)$/)"
+              },
+              "points": {
+                ".validate": "newData.isNumber() && newData.val() >= -10000 && newData.val() <= 1000"
+              },
+              "label": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+              },
+              "createdAt": {
+                ".validate": "newData.isNumber()"
+              },
+              "approvedBy": {
+                ".validate": "newData.isString() && newData.val() == 'dad'"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      },
+      "awards": {
+        "$kidId": {
+          "moneyLedger": {
+            ".read": "(auth != null && auth.uid == '__DAD_UID__') || (auth != null && (auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__') && root.child('fourElements/directory/' + auth.uid + '/kidId').val() == $kidId)",
+            ".write": "auth != null && auth.uid == '__DAD_UID__'",
+            "$entryId": {
+              ".validate": "!newData.exists() || newData.hasChildren(['id', 'kind', 'cents', 'label', 'createdAt'])",
+              "id": {
+                ".validate": "newData.isString() && newData.val() == $entryId"
+              },
+              "kind": {
+                ".validate": "newData.isString() && newData.val().matches(/^(carryover|chore|allowance|gift|spend|adjust)$/)"
+              },
+              "cents": {
+                ".validate": "newData.isNumber() && newData.val() >= -1000000 && newData.val() <= 1000000"
+              },
+              "label": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+              },
+              "createdAt": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      },
+      "requests": {
+        "$kidId": {
+          ".read": "(auth != null && auth.uid == '__DAD_UID__') || (auth != null && (auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__') && root.child('fourElements/directory/' + auth.uid + '/kidId').val() == $kidId)",
+          "$reqId": {
+            ".write": "(auth != null && auth.uid == '__DAD_UID__') || (auth != null && (auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__') && root.child('fourElements/directory/' + auth.uid + '/kidId').val() == $kidId && ((!data.exists() && newData.exists() && newData.child('status').val() == 'pending' && newData.child('kidId').val() == $kidId) || (data.exists() && !newData.exists() && data.child('status').val() == 'pending')))",
+            ".validate": "!newData.exists() || newData.hasChildren(['id', 'kidId', 'kind', 'title', 'status', 'createdAt', 'updatedAt'])",
+            "id": {
+              ".validate": "newData.isString() && newData.val() == $reqId && newData.val().length <= 64"
+            },
+            "kidId": {
+              ".validate": "newData.isString() && newData.val() == $kidId && newData.val().matches(/^(bella|abby|ariel)$/)"
+            },
+            "kind": {
+              ".validate": "newData.isString() && newData.val().matches(/^(chore|grade|helping|real_reward)$/)"
+            },
+            "catalogId": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "title": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+            },
+            "note": {
+              ".validate": "newData.isString() && newData.val().length <= 240"
+            },
+            "suggestedPoints": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+            },
+            "costPoints": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+            },
+            "cents": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+            },
+            "status": {
+              ".validate": "newData.isString() && newData.val().matches(/^(pending|approved|declined)$/)"
+            },
+            "declineReason": {
+              ".validate": "newData.isString() && newData.val().length <= 160"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "kids": {
+        "$kidUid": {
+          "inAppUnlocks": {
+            ".read": "(auth != null && auth.uid == '__DAD_UID__') || (auth != null && auth.uid == $kidUid && (auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__'))",
+            "$itemId": {
+              ".write": "(auth != null && auth.uid == '__DAD_UID__') || (auth != null && auth.uid == $kidUid && (auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__') && !data.exists() && newData.exists() && root.child('fourElements/shared/rewardCatalog/' + $itemId + '/kind').val() == 'in_app' && root.child('fourElements/shared/rewardCatalog/' + $itemId + '/active').val() == true)",
+              ".validate": "newData.hasChildren(['itemId', 'unlockedAt']) && newData.child('itemId').val() == $itemId && newData.child('unlockedAt').isNumber()",
+              "itemId": {
+                ".validate": "newData.isString() && newData.val() == $itemId"
+              },
+              "unlockedAt": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "prefs": {
+            ".read": "(auth != null && auth.uid == '__DAD_UID__') || (auth != null && auth.uid == $kidUid && (auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__'))",
+            ".write": "(auth != null && auth.uid == '__DAD_UID__') || (auth != null && auth.uid == $kidUid && (auth.uid == '__BELLA_UID__' || auth.uid == '__ABBY_UID__' || auth.uid == '__ARIEL_UID__'))",
+            "activeFrame": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "activeTheme": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "activeTitle": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "soundEnabled": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

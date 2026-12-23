@@ -1,0 +1,11 @@
+{
+  "name": "4Elements Family",
+  "short_name": "4e",
+  "description": "Kids-first family home: shopping list, goals for today, daily check-in, mini-game, chores, and rewards.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0f0917",
+  "background_color": "#0f0917",
+  "icons": []
+}
